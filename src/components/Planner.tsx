@@ -1,77 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { LineCard } from "@/components/LineCard";
 import { BASE_CONFIG, monthlyCost } from "@/lib/cost/engine";
 import { formatUsd } from "@/lib/format";
 import { findModel, toPriceCard } from "@/lib/pricing";
-import { DEFAULT_MODEL_ID, MODELS } from "@/lib/pricing/data";
-import { clearWorkload, loadWorkload, saveWorkload } from "@/lib/workload/storage";
+import { MODELS } from "@/lib/pricing/data";
+import {
+  createLine,
+  getServerSnapshot,
+  getSnapshot,
+  resetWorkload,
+  setLines,
+  subscribe,
+} from "@/lib/workload/store";
 import type { WorkloadLine } from "@/lib/workload/types";
 
-const SAVE_DEBOUNCE_MS = 300;
-
-type SaveState = "idle" | "saving" | "saved" | "unavailable";
-
-let lineCounter = 1;
-
-function nextLineId(): string {
-  lineCounter += 1;
-  return `line-${lineCounter}`;
-}
-
-function createLine(): WorkloadLine {
-  return {
-    id: nextLineId(),
-    label: "Chat assistant",
-    modelId: DEFAULT_MODEL_ID,
-    requestsPerMonth: 0,
-    avgInputTokens: 0,
-    avgOutputTokens: 0,
-    taskType: "chat",
-    quality: "good-enough",
-    cacheablePrefixShare: 0,
-    batchableShare: 0,
-  };
-}
-
-const FIRST_LINE: WorkloadLine = {
-  id: "line-1",
-  label: "Chat assistant",
-  modelId: DEFAULT_MODEL_ID,
-  requestsPerMonth: 0,
-  avgInputTokens: 0,
-  avgOutputTokens: 0,
-  taskType: "chat",
-  quality: "good-enough",
-  cacheablePrefixShare: 0,
-  batchableShare: 0,
-};
-
 export function Planner() {
-  const [lines, setLines] = useState<WorkloadLine[]>([FIRST_LINE]);
-  const [hydrated, setHydrated] = useState(false);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-
-  // Read stored work after mount, never during render: the server has no
-  // localStorage, and reading it during render would break hydration.
-  useEffect(() => {
-    const stored = loadWorkload(window.localStorage);
-    if (stored && stored.lines.length > 0) {
-      setLines(stored.lines);
-    }
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    setSaveState("saving");
-    const timer = window.setTimeout(() => {
-      const ok = saveWorkload(window.localStorage, { lines });
-      setSaveState(ok ? "saved" : "unavailable");
-    }, SAVE_DEBOUNCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [lines, hydrated]);
+  const { lines, saveState } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const totalMonthlyCost = useMemo(() => {
     return lines.reduce((total, line) => {
@@ -82,39 +28,31 @@ export function Planner() {
   }, [lines]);
 
   function updateLine(id: string, patch: Partial<WorkloadLine>) {
-    setLines((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)));
+    setLines(lines.map((line) => (line.id === id ? { ...line, ...patch } : line)));
   }
 
   function addLine() {
-    setLines((current) => [...current, createLine()]);
+    setLines([...lines, createLine()]);
   }
 
   function duplicateLine(id: string) {
-    setLines((current) => {
-      const source = current.find((line) => line.id === id);
-      if (!source) return current;
-      const copy: WorkloadLine = { ...source, id: nextLineId(), label: `${source.label} (copy)`.slice(0, 80) };
-      return [...current, copy];
-    });
+    const source = lines.find((line) => line.id === id);
+    if (!source) return;
+    const copy: WorkloadLine = { ...source, id: createLine().id, label: `${source.label} (copy)`.slice(0, 80) };
+    setLines([...lines, copy]);
   }
 
   function removeLine(id: string) {
-    setLines((current) => (current.length <= 1 ? current : current.filter((line) => line.id !== id)));
-  }
-
-  function startOver() {
-    clearWorkload(window.localStorage);
-    setLines([{ ...FIRST_LINE, id: nextLineId() }]);
+    if (lines.length <= 1) return;
+    setLines(lines.filter((line) => line.id !== id));
   }
 
   const statusText =
     saveState === "saved"
       ? "Saved on this device"
-      : saveState === "saving"
-        ? "Saving…"
-        : saveState === "unavailable"
-          ? "This browser blocked storage, so the form will not survive a reload"
-          : "";
+      : saveState === "unavailable"
+        ? "This browser blocked storage, so the form will not survive a reload"
+        : "";
 
   return (
     <section aria-labelledby="workload-heading" className="mt-10">
@@ -123,9 +61,7 @@ export function Planner() {
           <h2 id="workload-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
             Your workload
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            One line per thing you send to a model. Add as many as you have.
-          </p>
+          <p className="mt-1 text-sm text-muted">One line per thing you send to a model. Add as many as you have.</p>
         </div>
         <p aria-live="polite" className="text-sm text-muted">
           {statusText}
@@ -133,22 +69,21 @@ export function Planner() {
       </div>
 
       <ul className="space-y-4">
-        {lines.map((line, index) => (
-          <LineCard
-            key={line.id}
-            line={line}
-            index={index}
-            canRemove={lines.length > 1}
-            baselineMonthlyCost={
-              findModel(MODELS, line.modelId)
-                ? monthlyCost(line, toPriceCard(findModel(MODELS, line.modelId)!), BASE_CONFIG)
-                : null
-            }
-            onChange={(patch) => updateLine(line.id, patch)}
-            onRemove={() => removeLine(line.id)}
-            onDuplicate={() => duplicateLine(line.id)}
-          />
-        ))}
+        {lines.map((line, index) => {
+          const model = findModel(MODELS, line.modelId);
+          return (
+            <LineCard
+              key={line.id}
+              line={line}
+              index={index}
+              canRemove={lines.length > 1}
+              baselineMonthlyCost={model ? monthlyCost(line, toPriceCard(model), BASE_CONFIG) : null}
+              onChange={(patch) => updateLine(line.id, patch)}
+              onRemove={() => removeLine(line.id)}
+              onDuplicate={() => duplicateLine(line.id)}
+            />
+          );
+        })}
       </ul>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -161,7 +96,7 @@ export function Planner() {
         </button>
         <button
           type="button"
-          onClick={startOver}
+          onClick={resetWorkload}
           className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:bg-white"
         >
           Start over
