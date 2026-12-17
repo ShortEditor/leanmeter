@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MODELS, PROVIDERS, PROVIDER_IDS, providerOf } from "@/lib/pricing/data";
-import { findModel, modelsByProvider, toPriceCard } from "@/lib/pricing";
+import { MODELS, PROVIDERS, providerOf } from "@/lib/pricing/data";
+import { PROVIDER_IDS, findModel, modelsByProvider, toPriceCard } from "@/lib/pricing";
 
 describe("pricing table", () => {
   it("covers the six providers the brief asks for", () => {
