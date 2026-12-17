@@ -1,0 +1,72 @@
+# Leanmeter
+
+Leanmeter tells you what your LLM workload actually costs, which cheaper model
+would do the same job, and what prompt caching and batch pricing are leaving on
+the table. Describe a workload in a form (or in plain English), and get a
+per-line breakdown with the monthly and annual saving. It is free, needs no
+account, and is built for engineers and founders who picked one model at launch
+and never revisited it.
+
+Built for Meterline, a fictional company that sells committed-use model capacity
+at a discount, as a six-day take-home assignment.
+
+## Status
+
+Day 2 of 6. Working today: the workload form with reload persistence, the
+sourced pricing table for six providers, and the cost engine's baseline, caching
+and batch levers with tests. The plain-English intake, the results page, the
+report URL, storage and email capture land on the following days.
+
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run test       # unit tests (cost engine + pricing table)
+npm run lint
+npm run typecheck
+```
+
+Environment variables are listed here as they are added. Today the app needs
+none: no API keys are read, because the LLM intake does not exist yet.
+
+Deployment target is Vercel, from `main`, with no build configuration beyond
+`next build`.
+
+## Decisions
+
+1. **The maths is deterministic code, and the LLM only reads English.** Cost,
+   downgrade candidates, caching and batch savings are pure functions over a
+   typed pricing table. A model is used in exactly one place, turning a sentence
+   into structured workload lines, and its output is validated against the same
+   schema the manual form uses. If that call fails, times out or returns
+   anything off-schema, the form takes over and the tool still works.
+
+2. **Prices are a typed data file with a source URL and a checked date on every
+   row, not a runtime scrape.** A cost report that cannot say where a number
+   came from is not worth showing to an engineer with a budget. The trade-off is
+   that prices go stale; a scheduled refresh job is the fix, and until then the
+   `checkedAt` date is printed next to the number.
+
+3. **Next.js App Router, TypeScript, Tailwind.** One deployable for the page and
+   the server routes, so the LLM key never reaches the browser, and no second
+   service to keep alive during a six-day build. Tailwind rather than a component
+   library because the results page is the product and it should not look like a
+   dashboard template.
+
+4. **Form state lives in `localStorage`, not a database.** The brief asks for the
+   form to survive a reload and for no login. A database would add a cookie
+   banner, a cleanup problem and a failure mode for a feature nobody asked for.
+   The report itself gets a real store later, because a shared URL has to work on
+   someone else's browser.
+
+5. **Levers are applied in a fixed order, and each one is priced on the running
+   total.** Caching, then batch, then downgrade, then routing, then the
+   committed-use discount. That ordering is what stops the report from
+   double-counting: a lever only takes credit for what is still on the table, and
+   a test asserts the per-lever savings sum to the total saving.
+
+## Links
+
+- Repository: <https://github.com/ShortEditor/leanmeter>
+- Live demo: added when the first deployment is up
