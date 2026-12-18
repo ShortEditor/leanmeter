@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { LineCard } from "@/components/LineCard";
 import { BASE_CONFIG, monthlyCost } from "@/lib/cost/engine";
@@ -94,6 +95,12 @@ export function Planner() {
         >
           Add another line
         </button>
+        <Link
+          href="/report"
+          className="rounded-lg border border-accent px-4 py-2.5 text-sm font-semibold text-accent hover:bg-accent-soft"
+        >
+          See the report
+        </Link>
         <button
           type="button"
           onClick={resetWorkload}

@@ -119,6 +119,12 @@ export interface LeverTransition {
   card?: PriceCard;
   /** Applied to the running total, e.g. 0.8 for a flat 20% committed-use discount. */
   totalMultiplier?: number;
+  /**
+   * Cost of the line after this lever, when the lever is not a simple change of
+   * card or config. Routing uses it, because routing splits the traffic between
+   * two models rather than moving all of it.
+   */
+  compute?: (line: WorkloadLine, card: PriceCard, config: CostConfig) => number;
 }
 
 export interface LeverStep {
@@ -162,7 +168,9 @@ export function runLeverSequence(
     if (transition.card) card = transition.card;
     if (transition.config) config = transition.config;
 
-    const next = monthlyCost(line, card, config) * (transition.totalMultiplier ?? 1);
+    const next =
+      (transition.compute ? transition.compute(line, card, config) : monthlyCost(line, card, config)) *
+      (transition.totalMultiplier ?? 1);
     steps.push({
       lever: transition.lever,
       note: transition.note,
