@@ -46,6 +46,16 @@ store approach, and how long it took me to see it.
 - **The form's persistence changed shape**, as described above: from component
   state mirrored into `localStorage`, to `localStorage` exposed as an external
   store.
+- **I stopped treating price and provider reputation as proxies for quality.**
+  The first version of the tier table was going to rank models by their position
+  in the provider's line-up: flagship, mid, small. The benchmarks broke that
+  assumption twice in one afternoon. Mistral Large 4, their flagship, measures 26
+  on the Artificial Analysis intelligence index, below the mid-tier floor, so it
+  cannot carry a line that needs frontier quality however much it costs. DeepSeek
+  Flash measures 41 while V4 Pro measures 23, at a fifth of the price, so the
+  cheaper model is the better one. The tiers are now built from published scores
+  with the source on every row, and the two surprises are written into
+  MODEL_TIERS.md rather than smoothed over.
 
 **[MINE TO ANSWER]** Which of these I would call the real reversal, and what it
 cost me.

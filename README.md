@@ -66,6 +66,15 @@ Deployment target is Vercel, from `main`, with no build configuration beyond
    double-counting: a lever only takes credit for what is still on the table, and
    a test asserts the per-lever savings sum to the total saving.
 
+6. **Quality tiers come from public benchmarks, not from price or from a
+   provider's own positioning.** That sounds obvious and it is not: it moved
+   recommendations in ways I did not expect. Mistral Large 4 measures 26 on the
+   Artificial Analysis intelligence index, below the mid-tier floor, so Mistral's
+   flagship cannot be recommended for a line that needs frontier quality. DeepSeek
+   Flash measures 41 against V4 Pro's 23 at a fifth of the price. A tool that
+   ranked by price or by name recognition would have got both wrong, and
+   confidently. MODEL_TIERS.md has every placement with its number and its source.
+
 ## Links
 
 - Repository: <https://github.com/ShortEditor/leanmeter>
