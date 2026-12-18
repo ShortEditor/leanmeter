@@ -138,10 +138,11 @@ function leverSequence(
     transitions.push({
       lever: "routing",
       note: `Route ${Math.round(easyShare * 100)}% of requests to ${smallModel.name} and keep the rest on ${recommended.name}.`,
-      compute: (workloadLine, card, config) => {
-        const hard = monthlyCost(workloadLine, card, config);
+      compute: (workloadLine, _card, config, runningCost) => {
+        // The hard share stays exactly where the previous lever left it; only the
+        // easy share moves, and it moves to the small model's price.
         const easy = monthlyCost(workloadLine, smallCard, config);
-        return hard * (1 - easyShare) + easy * easyShare;
+        return runningCost * (1 - easyShare) + easy * easyShare;
       },
     });
   }

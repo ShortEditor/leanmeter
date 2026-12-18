@@ -53,9 +53,12 @@ describe("report", () => {
     expect(levers).not.toContain("routing");
   });
 
-  it("routes a classification line, and routing is worth less than the whole bill", () => {
+  it("routes the easy share of a classification line to a small model", () => {
+    // A line that already sits on the cheapest qualifying model has nothing to
+    // route to, so this uses a good-enough line: it lands on a mid-tier model and
+    // the easy share can still drop to a small one.
     const report = buildReport(
-      [line({ quality: "cheapest", taskType: "classification", modelId: "anthropic:claude-fable-5.2" })],
+      [line({ quality: "good-enough", taskType: "classification", modelId: "anthropic:claude-fable-5.2" })],
       options,
     );
     const routing = report.lines[0]!.steps.find((step) => step.lever === "routing");

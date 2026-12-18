@@ -124,7 +124,12 @@ export interface LeverTransition {
    * card or config. Routing uses it, because routing splits the traffic between
    * two models rather than moving all of it.
    */
-  compute?: (line: WorkloadLine, card: PriceCard, config: CostConfig) => number;
+  compute?: (
+    line: WorkloadLine,
+    card: PriceCard,
+    config: CostConfig,
+    runningCost: number,
+  ) => number;
 }
 
 export interface LeverStep {
@@ -168,9 +173,22 @@ export function runLeverSequence(
     if (transition.card) card = transition.card;
     if (transition.config) config = transition.config;
 
-    const next =
-      (transition.compute ? transition.compute(line, card, config) : monthlyCost(line, card, config)) *
-      (transition.totalMultiplier ?? 1);
+    // A lever either reprices the line absolutely (a new card or a new config,
+    // which is what caching, batch and downgrade do), transforms the running
+    // total (routing, which splits traffic between two models), or just takes a
+    // percentage off what is left (the committed-use discount). Repricing a
+    // lever that only transforms the total would silently undo the lever before
+    // it, which is exactly the bug the report tests pin down.
+    let next: number;
+    if (transition.compute) {
+      next = transition.compute(line, card, config, running);
+    } else if (transition.card || transition.config) {
+      next = monthlyCost(line, card, config);
+    } else {
+      next = running;
+    }
+
+    next *= transition.totalMultiplier ?? 1;
     steps.push({
       lever: transition.lever,
       note: transition.note,
