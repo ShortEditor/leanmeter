@@ -63,6 +63,11 @@ export function createGroqProvider(options: GroqOptions): IntakeProvider {
             model,
             temperature: 0,
             max_completion_tokens: MAX_COMPLETION_TOKENS,
+            // gpt-oss on Groq is a reasoning model: left at its default effort it
+            // spends the whole completion budget thinking and the JSON mode
+            // validator rejects the empty answer with json_validate_failed. Low
+            // effort is enough for extraction and it leaves room for the JSON.
+            reasoning_effort: "low",
             response_format: { type: "json_object" },
             messages: [
               { role: "system", content: INTAKE_SYSTEM_PROMPT },
