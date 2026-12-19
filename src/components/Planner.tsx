@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
+import { IntakeBox } from "@/components/IntakeBox";
 import { LineCard } from "@/components/LineCard";
 import { BASE_CONFIG, monthlyCost } from "@/lib/cost/engine";
 import { formatUsd } from "@/lib/format";
 import { findModel, toPriceCard } from "@/lib/pricing";
 import { MODELS } from "@/lib/pricing/data";
+import { toWorkloadLines } from "@/lib/intake/schema";
 import {
   createLine,
   getServerSnapshot,
@@ -57,6 +59,9 @@ export function Planner() {
 
   return (
     <section aria-labelledby="workload-heading" className="mt-10">
+      <div className="mb-8">
+        <IntakeBox onApply={(drafts) => setLines(toWorkloadLines(drafts))} />
+      </div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="workload-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
