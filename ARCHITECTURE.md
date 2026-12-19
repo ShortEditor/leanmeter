@@ -50,15 +50,38 @@ flowchart TD
 - **Vitest**: the engine is pure functions, so the tests need no DOM, no mocks
   and no database, and they run in about a second.
 
+## The plain-English intake
+
+The model is behind one interface (`src/lib/intake/provider.ts`) with two
+implementations: Groq over its OpenAI-compatible endpoint, and a mock that runs
+the same pipeline with no network. Which one is live is a single environment
+variable, and a missing key resolves to the mock rather than an error, so the
+feature degrading is a normal state rather than an outage. The mock is also what
+the tests run against, which means the fallback path is exercised on every push.
+
+The model returns form fields, never prices, costs or recommendations. Its reply
+is validated against a schema that only accepts model ids from the priced table;
+an invented model, a share outside 0 to 1, or prose where JSON should be is a
+rejection, not something to repair. Nothing reaches the form until the visitor
+has seen which fields were inferred and pressed a button.
+
 ## Keeping LLM cost and latency bounded
 
 - The LLM is called in exactly one route, for intake, and never for arithmetic.
 - Input is capped by length before the call, and the schema caps every number it
   can return.
 - Per-IP rate limiting on both the intake route and the lead form.
-- A hard daily spend cap is enforced in code: the route checks the day's spend
-  counter before calling the model, and returns the manual form when the cap is
-  reached. The failure mode is a slower form, never a bigger bill.
+- A hard daily spend cap is enforced in code, in this order: per-address rate
+  limit, then a 1200-character input ceiling, then the day's spend against a $5
+  cap, and only then the model. A request that cannot be served costs nothing.
+  The counter is an interface with a durable Supabase implementation and an
+  in-memory fallback, and the API response says which one was used, because an
+  in-memory counter resets on every cold start and that is exactly when a runaway
+  loop would get a second wind.
+- **What happens when the cap is hit:** the reader stops for the day, and the
+  visitor is told so in one sentence: the plain-English reader is off until
+  midnight UTC, and the manual form produces an identical report. Nothing else in
+  the tool is affected, because nothing else in the tool calls a model.
 - Timeouts on the call, and a fallback that needs no model at all.
 
 ## What changes at 10,000 reports a day
