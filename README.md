@@ -27,8 +27,19 @@ npm run lint
 npm run typecheck
 ```
 
-Environment variables are listed here as they are added. Today the app needs
-none: no API keys are read, because the LLM intake does not exist yet.
+Environment variables (all optional; the app degrades rather than fails without
+them):
+
+| Variable | What it does | Without it |
+| --- | --- | --- |
+| `INTAKE_PROVIDER` | `groq` or `mock` | Picks `groq` when a key exists, else `mock` |
+| `GROQ_API_KEY` | The plain-English reader | The reader falls back to the mock |
+| `INTAKE_MODEL` | Which model the reader uses | `openai/gpt-oss-20b` |
+| `SUPABASE_URL` | Durable spend counter and report storage | An in-memory counter that resets on restart |
+| `SUPABASE_SERVICE_ROLE_KEY` | Same | Same |
+| `EMAIL_FROM` | Verified sending address | Resend's test sender, which only reaches the account owner |
+
+No secret is read by the browser: every one of these is used in a server route.
 
 Deployment target is Vercel, from `main`, with no build configuration beyond
 `next build`.
@@ -74,6 +85,18 @@ Deployment target is Vercel, from `main`, with no build configuration beyond
    Flash measures 41 against V4 Pro's 23 at a fifth of the price. A tool that
    ranked by price or by name recognition would have got both wrong, and
    confidently. MODEL_TIERS.md has every placement with its number and its source.
+
+## Known limitations in this deployment
+
+- **Transactional email reaches the account owner only.** No sending domain is
+  verified yet, so the app sends from Resend's test sender, which delivers to the
+  account owner and no one else. The code reads `EMAIL_FROM`, so verifying a
+  domain switches it with no code change. The report page says so plainly rather
+  than letting a visitor type their address and wait for nothing.
+- **The spend counter is in memory until the database env vars are set.** The
+  code has a durable implementation, and the API response reports which store it
+  used (`durable: true` or `false`), so the difference is visible rather than
+  assumed.
 
 ## Links
 
