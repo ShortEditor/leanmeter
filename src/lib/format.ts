@@ -31,6 +31,7 @@ export function formatPercent(fraction: number): string {
   // A near-total saving rounds to "100% cheaper", which reads as a claim that
   // the bill went to zero. One decimal below 99.95% keeps it honest.
   if (points >= 99.95) return "over 99.9%";
+  if (points >= 99.5) return `${points.toFixed(1)}%`;
   if (points > 0 && points < 1) return `${points.toFixed(1)}%`;
   return `${Math.round(points)}%`;
 }
