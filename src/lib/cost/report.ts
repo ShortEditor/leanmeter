@@ -113,7 +113,7 @@ function leverSequence(
       lever: "caching",
       note:
         line.cacheablePrefixShare > 0
-          ? `Cache the ${Math.round(line.cacheablePrefixShare * 100)}% of input that repeats on every call.`
+          ? `Cache ${Math.round(line.cacheablePrefixShare * 100)}% of input that repeats on every call.`
           : "No repeated prefix to cache.",
       config: cached,
     },
@@ -121,7 +121,7 @@ function leverSequence(
       lever: "batch",
       note:
         line.batchableShare > 0
-          ? `Send the ${Math.round(line.batchableShare * 100)}% of traffic that can wait to the batch tier.`
+          ? `Send ${Math.round(line.batchableShare * 100)}% of the traffic that can wait to the batch tier.`
           : "No traffic that can wait for a batch result.",
       config: batched,
     },
