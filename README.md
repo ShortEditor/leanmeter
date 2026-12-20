@@ -10,12 +10,20 @@ and never revisited it.
 Built for Meterline, a fictional company that sells committed-use model capacity
 at a discount, as a six-day take-home assignment.
 
-## Status
+## Live
 
-Day 2 of 6. Working today: the workload form with reload persistence, the
-sourced pricing table for six providers, and the cost engine's baseline, caching
-and batch levers with tests. The plain-English intake, the results page, the
-report URL, storage and email capture land on the following days.
+**https://leanmeter.vercel.app**
+
+Lighthouse mobile on the deployed URL: **Performance 93, Accessibility 100, Best
+Practices 96, SEO 100.** The brief asks for 85, 90 and 90.
+
+![The workload form](docs/screenshots/home.png)
+
+![A shared report](docs/screenshots/shared-report.png)
+
+![The form on a phone](docs/screenshots/home-mobile.png)
+
+**Demo video:** to be recorded and linked here before submission.
 
 ## Quick start
 
@@ -101,4 +109,4 @@ Deployment target is Vercel, from `main`, with no build configuration beyond
 ## Links
 
 - Repository: <https://github.com/ShortEditor/leanmeter>
-- Live demo: added when the first deployment is up
+- Live demo: <https://leanmeter.vercel.app>
