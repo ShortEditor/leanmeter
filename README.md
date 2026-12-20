@@ -21,6 +21,12 @@ Practices 96, SEO 100.** The brief asks for 85, 90 and 90.
 
 ![A shared report](docs/screenshots/shared-report.png)
 
+That screenshot is a real shared report, and the saving is 99% because the
+workload is deliberately wasteful: a nightly ticket-tagging job on a frontier
+model, 120,000 requests a month, marked "cheapest that works". The engine moved
+it to a 3B model and batched it. Point the same tool at a workload that is
+already sensibly configured and it says so, in as many words.
+
 ![The form on a phone](docs/screenshots/home-mobile.png)
 
 **Demo video:** to be recorded and linked here before submission.
