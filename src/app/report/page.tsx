@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { LeverChart, type LeverTotal } from "@/components/LeverChart";
 import { LineReportCard } from "@/components/LineReportCard";
 import { buildReport } from "@/lib/cost/report";
+import { encodeWorkload } from "@/lib/reports/encode";
 import type { LeverId } from "@/lib/cost/engine";
 import { formatUsd } from "@/lib/format";
 import { MODELS } from "@/lib/pricing/data";
@@ -16,35 +17,13 @@ const LEVER_ORDER: LeverId[] = ["caching", "batch", "downgrade", "routing", "com
 export default function ReportPage() {
   const { lines } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [shareError, setShareError] = useState<string | null>(null);
-  const [sharing, setSharing] = useState(false);
 
-  async function share() {
-    setSharing(true);
-    setShareError(null);
-    try {
-      const response = await fetch("/api/reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines }),
-      });
-      const payload = (await response.json()) as { ok?: boolean; id?: string; reason?: string };
-      if (payload.ok && payload.id) {
-        setShareUrl(`${window.location.origin}/r/${payload.id}`);
-      } else {
-        setShareError(
-          payload.reason === "store_error"
-            ? "The report could not be saved just now. Your numbers are still on this page, and nothing was lost."
-            : "That report could not be saved. Check the form for anything missing.",
-        );
-      }
-    } catch {
-      setShareError("The report could not be saved just now. Your numbers are still on this page.");
-    } finally {
-      setSharing(false);
-    }
+  function share() {
+    // No server round trip: the workload goes into the link itself, so the
+    // shared report works even if the database is not configured or is down.
+    const token = encodeWorkload(lines);
+    setShareUrl(`${window.location.origin}/r/${token}`);
   }
-  const report = useMemo(() => buildReport(lines, { models: MODELS, tiers: tierLookup }), [lines]);
 
   const requests = lines.reduce((total, line) => total + line.requestsPerMonth, 0);
 
@@ -154,13 +133,11 @@ export default function ReportPage() {
           <button
             type="button"
             onClick={share}
-            disabled={sharing}
-            className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-40"
+            className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
           >
-            {sharing ? "Creating…" : "Create a shareable link"}
+            Create a shareable link
           </button>
         )}
-        {shareError ? <p className="mt-2 text-sm text-warn">{shareError}</p> : null}
       </section>
 
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">

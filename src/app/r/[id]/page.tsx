@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatUsd } from "@/lib/format";
+import { buildReport } from "@/lib/cost/report";
+import { MODELS } from "@/lib/pricing/data";
+import { decodeWorkload } from "@/lib/reports/encode";
 import { createReportStore, isReportId } from "@/lib/reports/store";
+import { tierLookup } from "@/lib/tiers/data";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +18,18 @@ export const dynamic = "force-dynamic";
  */
 export default async function PublicReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!isReportId(id)) notFound();
 
-  const stored = await createReportStore().get(id);
-  if (!stored) notFound();
+  // Two ways in: a workload encoded in the link, which needs nothing but the
+  // link, and a stored report, which needs the database. The encoded form is
+  // tried first because it cannot fail.
+  const encodedLines = decodeWorkload(id);
+  const stored = encodedLines ? null : isReportId(id) ? await createReportStore().get(id) : null;
 
-  const { totals, workload } = stored;
+  const workload = encodedLines ?? stored?.workload;
+  if (!workload) notFound();
+
+  // Totals are always recomputed here, never read from the link or the row.
+  const totals = buildReport(workload, { models: MODELS, tiers: tierLookup }).totals;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-14">
