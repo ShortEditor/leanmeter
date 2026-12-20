@@ -25,6 +25,8 @@ export default function ReportPage() {
     setShareUrl(`${window.location.origin}/r/${token}`);
   }
 
+  const report = useMemo(() => buildReport(lines, { models: MODELS, tiers: tierLookup }), [lines]);
+
   const requests = lines.reduce((total, line) => total + line.requestsPerMonth, 0);
 
   const leverTotals: LeverTotal[] = LEVER_ORDER.map((lever) => ({
