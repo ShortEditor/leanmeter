@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { LeverChart, type LeverTotal } from "@/components/LeverChart";
 import { LineReportCard } from "@/components/LineReportCard";
 import { buildReport } from "@/lib/cost/report";
@@ -15,6 +15,35 @@ const LEVER_ORDER: LeverId[] = ["caching", "batch", "downgrade", "routing", "com
 
 export default function ReportPage() {
   const { lines } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+
+  async function share() {
+    setSharing(true);
+    setShareError(null);
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines }),
+      });
+      const payload = (await response.json()) as { ok?: boolean; id?: string; reason?: string };
+      if (payload.ok && payload.id) {
+        setShareUrl(`${window.location.origin}/r/${payload.id}`);
+      } else {
+        setShareError(
+          payload.reason === "store_error"
+            ? "The report could not be saved just now. Your numbers are still on this page, and nothing was lost."
+            : "That report could not be saved. Check the form for anything missing.",
+        );
+      }
+    } catch {
+      setShareError("The report could not be saved just now. Your numbers are still on this page.");
+    } finally {
+      setSharing(false);
+    }
+  }
   const report = useMemo(() => buildReport(lines, { models: MODELS, tiers: tierLookup }), [lines]);
 
   const requests = lines.reduce((total, line) => total + line.requestsPerMonth, 0);
@@ -105,6 +134,33 @@ export default function ReportPage() {
             <LineReportCard key={result.line.id} result={result} />
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="share" className="mt-10 rounded-xl border border-line bg-white p-5">
+        <h2 id="share" className="text-lg font-semibold tracking-tight">
+          Share this report
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          The link shows the workload, the models and the savings. It never shows an email, a company name or
+          anything else about you.
+        </p>
+        {shareUrl ? (
+          <p className="mt-3 break-all rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent">
+            <a href={shareUrl} className="underline">
+              {shareUrl}
+            </a>
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={share}
+            disabled={sharing}
+            className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:opacity-40"
+          >
+            {sharing ? "Creating…" : "Create a shareable link"}
+          </button>
+        )}
+        {shareError ? <p className="mt-2 text-sm text-warn">{shareError}</p> : null}
       </section>
 
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
