@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { LeverChart, type LeverTotal } from "@/components/LeverChart";
+import { LeadCapture } from "@/components/LeadCapture";
 import { LineReportCard } from "@/components/LineReportCard";
 import { formatUsd } from "@/lib/format";
 import { buildReport } from "@/lib/cost/report";
@@ -41,6 +43,13 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
   // Totals are always recomputed here, never read from the link or the row.
   const report = buildReport(workload, { models: MODELS, tiers: tierLookup });
   const { totals } = report;
+
+  // The link that goes in the email has to be absolute, and it has to be this
+  // deployment's own host rather than a hard-coded domain.
+  const headerList = await headers();
+  const host = headerList.get("host") ?? "leanmeter.vercel.app";
+  const proto = headerList.get("x-forwarded-proto") ?? "https";
+  const reportUrl = `${proto}://${host}/r/${id}`;
 
   const requests = workload.reduce((total, line) => total + line.requestsPerMonth, 0);
   const efficient = totals.monthlySavings < 50;
@@ -159,6 +168,8 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
           Open Leanmeter
         </Link>
       </section>
+
+      <LeadCapture reportUrl={reportUrl} savingsPerMonth={totals.monthlySavings} />
 
       <p className="mt-10 border-t border-line pt-6 text-sm leading-relaxed text-muted">
         Prices are each provider&apos;s published list rate, dated and sourced in the repository. The arithmetic is

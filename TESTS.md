@@ -1,6 +1,6 @@
 # Tests
 
-48 tests in 6 files, all runnable with no network, no database and no API key.
+61 tests in 7 files, all runnable with no network, no database and no API key.
 
 ```bash
 npm install
@@ -19,6 +19,7 @@ CI runs the same command on every push to `main`
 | `tests/pricing.test.ts` | 6 | The pricing table's integrity: six providers, sources, dates, no impossible rates |
 | `tests/tiers.test.ts` | 6 | The quality tier table: every model placed, every placement sourced |
 | `tests/email.test.ts` | 8 | Sending identity, delivery limits, and every failure path of the email send |
+| `tests/leads.test.ts` | 13 | Lead capture: address validation, the honeypot, the rate limit, and a store that admits when it failed |
 
 ## The five that matter most
 
@@ -100,6 +101,22 @@ are these:
 - reads the base tier for chat and the override where one exists
 - treats an unplaced model as the cheapest class rather than trusting it
 - maps a quality requirement to the highest tier it accepts
+
+### `tests/leads.test.ts` (lead capture)
+
+- accepts a normal address and a normal report link
+- trims the address rather than storing the spaces
+- refuses something that is not an address, before any row is written
+- refuses an address longer than an address can be
+- refuses a report link that is not a link
+- treats a filled honeypot as a bot and says nothing useful back
+- keeps a negative or missing saving as no saving, not as zero
+- allows three an hour and then refuses with a retry time
+- counts each address separately
+- writes the address, the report and the saving
+- says it is not durable when the database is not configured
+- uses the database when it is configured, and says so
+- reports a failed write instead of pretending the lead was kept
 
 ### `tests/email.test.ts` (transactional email)
 

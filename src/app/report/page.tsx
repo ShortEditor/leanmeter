@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { LeverChart, type LeverTotal } from "@/components/LeverChart";
+import { LeadCapture } from "@/components/LeadCapture";
 import { LineReportCard } from "@/components/LineReportCard";
 import { buildReport } from "@/lib/cost/report";
 import { encodeWorkload } from "@/lib/reports/encode";
@@ -141,6 +142,11 @@ export default function ReportPage() {
           </button>
         )}
       </section>
+
+      <LeadCapture
+        reportUrl={() => `${window.location.origin}/r/${encodeWorkload(lines)}`}
+        savingsPerMonth={totals.monthlySavings}
+      />
 
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
         Every price in this report is the provider&apos;s published list rate, dated. The arithmetic is deterministic

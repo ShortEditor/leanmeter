@@ -55,6 +55,7 @@ them):
 | `SUPABASE_URL` | Durable spend counter and report storage | An in-memory counter that resets on restart |
 | `SUPABASE_SERVICE_ROLE_KEY` | Same | Same |
 | `EMAIL_FROM` | Verified sending address | Resend's test sender, which only reaches the account owner |
+| `RESEND_API_KEY` | Sends the report email | The lead is stored and the page says the email did not go out |
 
 No secret is read by the browser: every one of these is used in a server route.
 
@@ -102,6 +103,17 @@ Deployment target is Vercel, from `main`, with no build configuration beyond
    Flash measures 41 against V4 Pro's 23 at a fifth of the price. A tool that
    ranked by price or by name recognition would have got both wrong, and
    confidently. MODEL_TIERS.md has every placement with its number and its source.
+
+## Lead capture
+
+The report page ends with one field: an email address, and a link to the report.
+Behind it, in order: schema validation (an address that is not an address is
+refused before anything is written), a honeypot field that only a script fills,
+three submissions an hour per address, a row in the `leads` table, and then the
+transactional email. The reply the visitor sees is the result of all five, not a
+guess: `emailed` is the provider's answer. The `leads` table's SQL is in
+`src/lib/leads/store.ts`; with no database configured the store falls back to
+memory and the response says `durable: false` rather than implying otherwise.
 
 ## Known limitations in this deployment
 
