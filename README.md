@@ -32,7 +32,10 @@ already sensibly configured and it says so, in as many words.
 
 ![The form on a phone](docs/screenshots/home-mobile.png)
 
-**Demo video:** to be recorded and linked here before submission.
+**Demo video:** [docs/leanmeter-demo.mp4](docs/leanmeter-demo.mp4) (56 seconds,
+recorded off the live site: the plain-English intake, the report with the lever
+table, and the lead form). If GitHub's player does not start it, the file
+downloads from that page.
 
 ## Quick start
 
