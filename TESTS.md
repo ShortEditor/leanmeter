@@ -1,6 +1,6 @@
 # Tests
 
-61 tests in 7 files, all runnable with no network, no database and no API key.
+63 tests in 7 files, all runnable with no network, no database and no API key.
 
 ```bash
 npm install
@@ -15,7 +15,7 @@ CI runs the same command on every push to `main`
 | --- | --- | --- |
 | `tests/engine.test.ts` | 8 | The cost engine: prices, caching, batch, and the rule that levers cannot double-count |
 | `tests/report.test.ts` | 9 | The recommendation layer: tiers, routing, the committed discount, and totals |
-| `tests/intake.test.ts` | 11 | The LLM intake: schema validation, the mock provider, the real provider against a fake fetch, rate limiting, the spend cap |
+| `tests/intake.test.ts` | 13 | The LLM intake: schema validation, the mock provider, the real provider against a fake fetch, rate limiting, the spend cap |
 | `tests/pricing.test.ts` | 6 | The pricing table's integrity: six providers, sources, dates, no impossible rates |
 | `tests/tiers.test.ts` | 6 | The quality tier table: every model placed, every placement sourced |
 | `tests/email.test.ts` | 8 | Sending identity, delivery limits, and every failure path of the email send |
@@ -83,6 +83,8 @@ are these:
 - allows the budget then refuses with a retry time
 - refuses a call that would take the day past the cap
 - keeps a day's spend and starts fresh the next day
+- fills typical token counts instead of pricing the line at zero
+- keeps the model's own numbers when it gave them
 
 ### `tests/pricing.test.ts` (pricing table)
 

@@ -131,3 +131,55 @@ describe("limits", () => {
     expect(await store.spentTodayUsd(new Date("2026-12-20T00:01:00Z"))).toBe(0);
   });
 });
+
+describe("token defaults when the description gives none", () => {
+  it("fills typical token counts instead of pricing the line at zero", () => {
+    const result = toDrafts({
+      lines: [
+        {
+          label: "support bot",
+          modelId: "openai:gpt-6.3-astra",
+          requestsPerMonth: 60000,
+          avgInputTokens: 0,
+          avgOutputTokens: 0,
+          taskType: "chat",
+          quality: "good-enough",
+          cacheablePrefixShare: 0,
+          batchableShare: 0,
+          inferred: [],
+        },
+      ],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.drafts[0]!.avgInputTokens).toBe(1200);
+      expect(result.drafts[0]!.avgOutputTokens).toBe(350);
+      expect(result.drafts[0]!.inferred).toContain("avgInputTokens");
+      expect(result.drafts[0]!.inferred).toContain("avgOutputTokens");
+    }
+  });
+
+  it("keeps the model's own numbers when it gave them", () => {
+    const result = toDrafts({
+      lines: [
+        {
+          label: "tagger",
+          modelId: "openai:gpt-6.3-astra",
+          requestsPerMonth: 1000,
+          avgInputTokens: 900,
+          avgOutputTokens: 40,
+          taskType: "classification",
+          quality: "cheapest",
+          cacheablePrefixShare: 0.5,
+          batchableShare: 1,
+          inferred: ["cacheablePrefixShare"],
+        },
+      ],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.drafts[0]!.avgInputTokens).toBe(900);
+      expect(result.drafts[0]!.inferred).toEqual(["cacheablePrefixShare"]);
+    }
+  });
+});
