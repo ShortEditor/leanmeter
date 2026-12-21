@@ -14,8 +14,11 @@ at a discount, as a six-day take-home assignment.
 
 **https://leanmeter.vercel.app**
 
-Lighthouse mobile on the deployed URL: **Performance 93, Accessibility 100, Best
-Practices 96, SEO 100.** The brief asks for 85, 90 and 90.
+Lighthouse mobile on the deployed URL, final run on 2026-12-21: **Performance
+100, Accessibility 100, Best Practices 96, SEO 100.** The shared report page
+scores the same. The brief asks for 85, 90 and 90. Earlier runs during the week
+came in lower on performance (93) on a cold deployment; the number above is the
+last measurement, not the best one.
 
 ![The workload form](docs/screenshots/home.png)
 
