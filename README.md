@@ -115,6 +115,13 @@ guess: `emailed` is the provider's answer. The `leads` table's SQL is in
 `src/lib/leads/store.ts`; with no database configured the store falls back to
 memory and the response says `durable: false` rather than implying otherwise.
 
+![The lead form after a submission](docs/screenshots/lead-form.png)
+
+That screenshot is a real submission on the live site, with the reply it actually
+gave: the lead was stored, and the email did not go out because no sending key is
+set in this deployment. The page says so instead of claiming an email is on its
+way.
+
 ## Known limitations in this deployment
 
 - **Transactional email reaches the account owner only.** No sending domain is
