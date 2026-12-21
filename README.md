@@ -125,6 +125,19 @@ gave: the lead was stored, and the email did not go out because no sending key i
 set in this deployment. The page says so instead of claiming an email is on its
 way.
 
+## What the share link contains
+
+A shared report lives in its own URL, so it works without a database. The payload
+is **encoded, not encrypted**: anyone who opens the link can decode it. What is in
+it is the workload you typed, line by line: the label, the model, the request
+count, the token counts, the task type, the quality requirement, and the cache and
+batch shares. Totals are never in the link; the page recomputes them.
+
+What is not in it: your email address, your account, anything from the lead form,
+and the sentence you typed into the plain-English box. The one piece of free text
+is the line label, which the form fills from that sentence, so a link shows the
+same short labels the report page shows.
+
 ## Known limitations in this deployment
 
 - **Transactional email reaches the account owner only.** No sending domain is
