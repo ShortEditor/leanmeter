@@ -30,6 +30,19 @@ test that pins this down (`tests/engine.test.ts`, "never double-counts") was
 written before the fix was trusted, and it is the test I would keep if I could
 keep only one.
 
+**The bug that mattered most, though, was found by using the product, not by a
+test.** The share button originally created a report, stored it, and returned a
+link to `/r/<id>`. Every test passed, the page rendered, and the link worked when
+the request landed on the same server instance that created it. It 404'd for
+anyone else, because the row lived in one serverless instance's memory: the
+database it was written to was not configured. Two failures stacked, and neither
+was visible from inside the code. A feature that depends on infrastructure that
+is not yet switched on is not a feature, it is a plan. The fix removes the
+dependency rather than hiding it: the workload is encoded into the link itself,
+and the page recomputes the totals from it, so a shared report cannot 404 and
+cannot be edited to show a saving the engine did not produce. Opening the link
+the way a stranger would is what found it.
+
 **[MINE TO ANSWER]** What I suspected first, the wrong paths I tried before the
 store approach, and how long it took me to see it.
 
@@ -67,6 +80,16 @@ feature. The design decision already made is that the model chooses from a close
 list of model ids passed in the prompt, and its output is validated against the
 same Zod schema the manual form uses, so an invented model name fails validation
 instead of reaching the pricing table.
+
+**A real failure the mocks could not see.** The provider layer was tested
+against a fake `fetch`, and every test passed. The first call to the real API
+returned an empty string and failed validation: `gpt-oss-20b` on Groq is a
+reasoning model, it spent its whole output budget thinking, and the JSON never
+arrived. No fixture would have caught that, because the fixture was written by
+the same person who wrote the parser. The fix sets `reasoning_effort: "low"` for
+that model and treats an empty completion as a provider error with a readable
+message instead of a validation failure. The lesson generalises: a mock tests the
+code you wrote, a real call tests the assumption you did not know you had made.
 
 **[MINE TO ANSWER]** One input that broke an early version of the prompt, and the
 change that fixed it. This has to come from the actual prompt iterations on days 4
